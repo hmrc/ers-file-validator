@@ -95,6 +95,11 @@ class ProcessCsvServiceSpec
       "2015-09-23,250,123.12,12.1234,12.1234,no,yes,AB12345678,no\n" +
       "2015-09-23,250,123.12,12.1234,12.1234,no,yes,AB12345678,no"
 
+  val validCSOPV6Data: String =
+    "2014-12-10,123456,1244578901.01,1234567890123.1234,1890123.1234,Yes,,aa12345678,no\n" +
+      "2014-12-10,123456,1244578901.01,1234567890123.1234,1890123.1234,Yes,,aa12345678,no\n" +
+      "2014-12-10,123456,1244578901.01,1234567890123.1234,1890123.1234,Yes,,aa12345678,no"
+
   "processFiles" should {
 
     "return Right if all rows are valid" in {
@@ -139,6 +144,26 @@ class ProcessCsvServiceSpec
       results.head.left.value.message mustBe "Sheet name: SAYE_Granted_V7 not found for selected scheme version: V4"
     }
 
+    "return ErsSystemError - not found for selected scheme version when user uploads V6 file when useV4andV5Scheme is" +
+      " true" in {
+        val sayeSchemeInfo: SchemeInfo = SchemeInfo(
+          schemeRef = "XA11000001231275",
+          schemeId = "123PA12345678",
+          taxYear = "2014/F15",
+          schemeName = "MyScheme",
+          schemeType = "CSOP"
+        )
+        val upscanCallback             = UpscanCallback("CSOP_OptionsGranted_V6.csv", "no", noOfRows = Some(1))
+        val callback                   = UpscanCsvFileData(List(upscanCallback), sayeSchemeInfo)
+        val data                       = "2016-01-02,123456,100.12,10.1234,11.1234,no,yes,aa12345678"
+
+        val results = awaitSequence(
+          processCsvService().processFiles(callback, sayeSchemeInfo, stubSource(data))
+        )
+        results.size                    mustBe 1
+        results.head.left.value.message mustBe "Sheet name: CSOP_OptionsGranted_V6 not found for selected scheme version: V4"
+      }
+
     "return success response for V7 file when useV6andV7Scheme is true if all rows are valid" in {
       when(mockAppConfig.useV6andV7Scheme).thenReturn(true)
       when(mockAppConfig.useV4andV5Scheme).thenReturn(false)
@@ -159,6 +184,28 @@ class ProcessCsvServiceSpec
       )
 
       results mustBe Seq(Right(CsvFileSubmissions("SAYE_Granted_V7", 3, upscanCallback)))
+    }
+
+    "return success response for V6 file when useV6andV7Scheme is true if all rows are valid" in {
+      when(mockAppConfig.useV6andV7Scheme).thenReturn(true)
+      when(mockAppConfig.useV4andV5Scheme).thenReturn(false)
+
+      val sayeSchemeInfo: SchemeInfo = SchemeInfo(
+        schemeRef = "XA11000001231275",
+        schemeId = "123PA12345678",
+        taxYear = "2014/F15",
+        schemeName = "MyScheme",
+        schemeType = "SAYE"
+      )
+
+      val upscanCallback = UpscanCallback("CSOP_OptionsGranted_V6", "no", noOfRows = Some(1))
+      val callback       = UpscanCsvFileData(List(upscanCallback), sayeSchemeInfo)
+
+      val results = awaitSequence(
+        processCsvService().processFiles(callback, sayeSchemeInfo, stubSource(validCSOPV6Data))
+      )
+
+      results mustBe Seq(Right(CsvFileSubmissions("CSOP_OptionsGranted_V6", 3, upscanCallback)))
     }
 
     "return a user validation error when file is empty" in {
