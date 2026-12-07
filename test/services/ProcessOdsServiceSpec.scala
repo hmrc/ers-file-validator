@@ -274,7 +274,7 @@ class ProcessOdsServiceSpec
           schemeRef = "XA11000001231275",
           timestamp = ZonedDateTime.now,
           schemeId = "123PA12345678",
-          taxYear = "2014/F15",
+          taxYear = "2014/15",
           schemeName = "MyScheme",
           schemeType = "SIP"
         )
@@ -311,7 +311,7 @@ class ProcessOdsServiceSpec
           schemeRef = "XA11000001231275",
           timestamp = ZonedDateTime.now,
           schemeId = "123PA12345678",
-          taxYear = "2014/F15",
+          taxYear = "2014/15",
           schemeName = "MyScheme",
           schemeType = "SAYE"
         )
@@ -319,6 +319,78 @@ class ProcessOdsServiceSpec
         val service                    = serviceWithOverrides(readFileOverride = SAYEV7XMLTestData.getSayeGrantedV7TemplateTestData)
         val result                     = await(service.processFile(callbackData, "")(using headerCarrier, sayeSchemeInfo, request))
         result mustBe Right(1)
+
+      }
+
+      s"must return UnknownSheetException when uploading CSOP V6 ods when useV4andV5Scheme is true" in {
+
+        val service = serviceWithOverrides(readFileOverride = CsopV6V7XMLTestData.getValidCSOPV6DataStream)
+        val result  = await(service.processFile(callbackData, "")(using headerCarrier, schemeInfo, request))
+
+        val error = result.left.value
+        error            mustBe a[UnknownSheetException]
+        error.getMessage mustBe "Incorrect ERS Template - Sheet Name isn't as expected"
+      }
+
+      s"must successfully process valid V6 CSOP ODS data when useV6andV7Scheme is true" in {
+        when(mockAppConfig.useV6andV7Scheme).thenReturn(true)
+        when(mockAppConfig.useV4andV5Scheme).thenReturn(false)
+
+        when(
+          mockErsFileValidatorConnector.sendToSubmissions(any[SchemeData](), any[String]())(using any[HeaderCarrier])
+        ).thenReturn(Future.successful(Right(HttpResponse(200, ""))))
+
+        when(mockSessionService.storeCallbackData(any(), any())(using any()))
+          .thenReturn(Future.successful(Some(callbackData)))
+
+        val csopSchemeInfo: SchemeInfo = SchemeInfo(
+          schemeRef = "XA11000001231275",
+          timestamp = ZonedDateTime.now,
+          schemeId = "123PA12345678",
+          taxYear = "2014/15",
+          schemeName = "MyScheme",
+          schemeType = "CSOP"
+        )
+        when(mockAuditEvents.totalRows(any(), argEq(csopSchemeInfo))(using any())).thenReturn(true)
+        val service                    = serviceWithOverrides(readFileOverride = CsopV6V7XMLTestData.getValidCSOPV6DataStream)
+        val result                     = await(service.processFile(callbackData, "")(using headerCarrier, csopSchemeInfo, request))
+        result mustBe Right(3)
+
+      }
+
+      "must return UnknownSheetException when uploading CSOP V7 ods when useV4andV5Scheme is true" in {
+
+        val service = serviceWithOverrides(readFileOverride = CsopV6V7XMLTestData.getValidCSOPV7DataStream)
+        val result  = await(service.processFile(callbackData, "")(using headerCarrier, schemeInfo, request))
+
+        val error = result.left.value
+        error            mustBe a[UnknownSheetException]
+        error.getMessage mustBe "Incorrect ERS Template - Sheet Name isn't as expected"
+      }
+
+      "must successfully process valid V7 CSOP ODS data when useV6andV7Scheme is true" in {
+        when(mockAppConfig.useV6andV7Scheme).thenReturn(true)
+        when(mockAppConfig.useV4andV5Scheme).thenReturn(false)
+
+        when(
+          mockErsFileValidatorConnector.sendToSubmissions(any[SchemeData](), any[String]())(using any[HeaderCarrier])
+        ).thenReturn(Future.successful(Right(HttpResponse(200, ""))))
+
+        when(mockSessionService.storeCallbackData(any(), any())(using any()))
+          .thenReturn(Future.successful(Some(callbackData)))
+
+        val sayeSchemeInfo: SchemeInfo = SchemeInfo(
+          schemeRef = "XA11000001231275",
+          timestamp = ZonedDateTime.now,
+          schemeId = "123PA12345678",
+          taxYear = "2024/25",
+          schemeName = "MyScheme",
+          schemeType = "CSOP"
+        )
+        when(mockAuditEvents.totalRows(any(), argEq(sayeSchemeInfo))(using any())).thenReturn(true)
+        val service                    = serviceWithOverrides(readFileOverride = CsopV6V7XMLTestData.getValidCSOPV7DataStream)
+        val result                     = await(service.processFile(callbackData, "")(using headerCarrier, sayeSchemeInfo, request))
+        result mustBe Right(3)
 
       }
 
