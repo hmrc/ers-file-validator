@@ -146,7 +146,7 @@ class ProcessCsvServiceSpec
 
     "return ErsSystemError - not found for selected scheme version when user uploads V6 file when useV4andV5Scheme is" +
       " true" in {
-        val sayeSchemeInfo: SchemeInfo = SchemeInfo(
+        val csopSchemeInfo: SchemeInfo = SchemeInfo(
           schemeRef = "XA11000001231275",
           schemeId = "123PA12345678",
           taxYear = "2014/F15",
@@ -154,11 +154,10 @@ class ProcessCsvServiceSpec
           schemeType = "CSOP"
         )
         val upscanCallback             = UpscanCallback("CSOP_OptionsGranted_V6.csv", "no", noOfRows = Some(1))
-        val callback                   = UpscanCsvFileData(List(upscanCallback), sayeSchemeInfo)
-        val data                       = "2016-01-02,123456,100.12,10.1234,11.1234,no,yes,aa12345678"
+        val callback                   = UpscanCsvFileData(List(upscanCallback), csopSchemeInfo)
 
         val results = awaitSequence(
-          processCsvService().processFiles(callback, sayeSchemeInfo, stubSource(data))
+          processCsvService().processFiles(callback, csopSchemeInfo, stubSource(validCSOPV6Data))
         )
         results.size                    mustBe 1
         results.head.left.value.message mustBe "Sheet name: CSOP_OptionsGranted_V6 not found for selected scheme version: V4"
@@ -190,19 +189,19 @@ class ProcessCsvServiceSpec
       when(mockAppConfig.useV6andV7Scheme).thenReturn(true)
       when(mockAppConfig.useV4andV5Scheme).thenReturn(false)
 
-      val sayeSchemeInfo: SchemeInfo = SchemeInfo(
+      val csopSchemeInfo: SchemeInfo = SchemeInfo(
         schemeRef = "XA11000001231275",
         schemeId = "123PA12345678",
         taxYear = "2014/F15",
         schemeName = "MyScheme",
-        schemeType = "SAYE"
+        schemeType = "CSOP"
       )
 
       val upscanCallback = UpscanCallback("CSOP_OptionsGranted_V6", "no", noOfRows = Some(1))
-      val callback       = UpscanCsvFileData(List(upscanCallback), sayeSchemeInfo)
+      val callback       = UpscanCsvFileData(List(upscanCallback), csopSchemeInfo)
 
       val results = awaitSequence(
-        processCsvService().processFiles(callback, sayeSchemeInfo, stubSource(validCSOPV6Data))
+        processCsvService().processFiles(callback, csopSchemeInfo, stubSource(validCSOPV6Data))
       )
 
       results mustBe Seq(Right(CsvFileSubmissions("CSOP_OptionsGranted_V6", 3, upscanCallback)))

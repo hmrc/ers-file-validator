@@ -343,7 +343,7 @@ class ProcessOdsServiceSpec
         when(mockSessionService.storeCallbackData(any(), any())(using any()))
           .thenReturn(Future.successful(Some(callbackData)))
 
-        val sayeSchemeInfo: SchemeInfo = SchemeInfo(
+        val csopSchemeInfo: SchemeInfo = SchemeInfo(
           schemeRef = "XA11000001231275",
           timestamp = ZonedDateTime.now,
           schemeId = "123PA12345678",
@@ -351,14 +351,14 @@ class ProcessOdsServiceSpec
           schemeName = "MyScheme",
           schemeType = "CSOP"
         )
-        when(mockAuditEvents.totalRows(any(), argEq(sayeSchemeInfo))(using any())).thenReturn(true)
+        when(mockAuditEvents.totalRows(any(), argEq(csopSchemeInfo))(using any())).thenReturn(true)
         val service                    = serviceWithOverrides(readFileOverride = CsopV6V7XMLTestData.getValidCSOPV6DataStream)
-        val result                     = await(service.processFile(callbackData, "")(using headerCarrier, sayeSchemeInfo, request))
+        val result                     = await(service.processFile(callbackData, "")(using headerCarrier, csopSchemeInfo, request))
         result mustBe Right(3)
 
       }
 
-      s"must return UnknownSheetException when uploading CSOP V7 ods when useV4andV5Scheme is true" in {
+      "must return UnknownSheetException when uploading CSOP V7 ods when useV4andV5Scheme is true" in {
 
         val service = serviceWithOverrides(readFileOverride = CsopV6V7XMLTestData.getValidCSOPV7DataStream)
         val result  = await(service.processFile(callbackData, "")(using headerCarrier, schemeInfo, request))
@@ -368,7 +368,7 @@ class ProcessOdsServiceSpec
         error.getMessage mustBe "Incorrect ERS Template - Sheet Name isn't as expected"
       }
 
-      s"must successfully process valid V7 CSOP ODS data when useV6andV7Scheme is true" in {
+      "must successfully process valid V7 CSOP ODS data when useV6andV7Scheme is true" in {
         when(mockAppConfig.useV6andV7Scheme).thenReturn(true)
         when(mockAppConfig.useV4andV5Scheme).thenReturn(false)
 
