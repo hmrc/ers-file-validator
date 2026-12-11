@@ -50,6 +50,16 @@ class ApplicationConfigSpec extends AnyWordSpecLike with GuiceOneAppPerSuite {
         appConfig.mongoTTLInSeconds            mustBe 3600
       }
 
+      "return the correct feature date using system clock" in {
+        val enabledFrom = LocalDate.parse(
+          app.injector
+            .instanceOf[ServicesConfig]
+            .getString("microservice.services.features.dates.use-V6-and-V7-enabled-from")
+        )
+        appConfig.useV6andV7SchemeEnabledFrom mustBe !LocalDate.now(ZoneId.of("Europe/London")).isBefore(enabledFrom)
+
+      }
+
       "useV6andV7SchemeEnabledFrom" should {
 
         val dateAppConfig: ApplicationConfig = new ApplicationConfig(servicesConfig) {
