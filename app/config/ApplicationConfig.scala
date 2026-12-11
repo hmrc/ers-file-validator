@@ -17,7 +17,9 @@
 package config
 
 import uk.gov.hmrc.play.bootstrap.config.ServicesConfig
+import utils.FeatureDate
 
+import java.time.LocalDate
 import javax.inject.{Inject, Singleton}
 import scala.concurrent.duration.{DurationInt, FiniteDuration}
 
@@ -35,8 +37,13 @@ class ApplicationConfig @Inject() (config: ServicesConfig) {
   lazy val uploadFileSizeLimit: Int   = config.getInt("file-size.uploadSizeLimit")
   lazy val mongoTTLInSeconds: Int     = config.getInt("mongodb.timeToLiveInSeconds")
 
-  lazy val useV4andV5Scheme: Boolean = config.getConfBool("features.scheme-version.use-V4-and-V5", defBool = true)
+  protected def featureDate: FeatureDate = FeatureDate()
 
-  lazy val useV6andV7Scheme: Boolean = config.getConfBool("features.scheme-version.use-V6-and-V7", defBool = false)
+  private def isEnabledFrom(date: LocalDate): Boolean =
+    featureDate.isEnabledFrom(date)
+
+  def useV6andV7SchemeEnabledFrom: Boolean = isEnabledFrom(
+    LocalDate.parse(config.getString("microservice.services.features.dates.use-V6-and-V7-enabled-from"))
+  )
 
 }
