@@ -164,8 +164,7 @@ class ProcessCsvServiceSpec
       }
 
     "return success response for V7 file when useV6andV7Scheme is true if all rows are valid" in {
-      when(mockAppConfig.useV6andV7Scheme).thenReturn(true)
-      when(mockAppConfig.useV4andV5Scheme).thenReturn(false)
+      when(mockAppConfig.useV6andV7SchemeEnabledFrom).thenReturn(true)
 
       val sayeSchemeInfo: SchemeInfo = SchemeInfo(
         schemeRef = "XA11000001231275",
@@ -186,8 +185,7 @@ class ProcessCsvServiceSpec
     }
 
     "return success response for V6 file when useV6andV7Scheme is true if all rows are valid" in {
-      when(mockAppConfig.useV6andV7Scheme).thenReturn(true)
-      when(mockAppConfig.useV4andV5Scheme).thenReturn(false)
+      when(mockAppConfig.useV6andV7SchemeEnabledFrom).thenReturn(true)
 
       val csopSchemeInfo: SchemeInfo = SchemeInfo(
         schemeRef = "XA11000001231275",
@@ -208,7 +206,7 @@ class ProcessCsvServiceSpec
     }
 
     "return a user validation error when file is empty" in {
-      when(mockAppConfig.useV4andV5Scheme).thenReturn(true)
+      when(mockAppConfig.useV6andV7SchemeEnabledFrom).thenReturn(false)
 
       val callback = UpscanCsvFileData(
         List(UpscanCallback("CSOP_OptionsGranted_V4.csv", "no", noOfRows = Some(1))),

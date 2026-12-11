@@ -34,16 +34,14 @@ class SchemeResolverSpec extends AnyWordSpecLike with Matchers with MockitoSugar
     "useV4andV5Scheme is true and useV6andV7Scheme set to false" should {
 
       "return V4 when tax year is before 2023" in {
-        when(mockAppConfig.useV6andV7Scheme).thenReturn(false)
-        when(mockAppConfig.useV4andV5Scheme).thenReturn(true)
+        when(mockAppConfig.useV6andV7SchemeEnabledFrom).thenReturn(false)
 
         val result = SchemeResolver.getSchemeVersion("2014/15", mockAppConfig)
         result mustBe Right(SchemeVersion.V4)
       }
 
       "return V5 for a tax year >= 2023" in {
-        when(mockAppConfig.useV6andV7Scheme).thenReturn(false)
-        when(mockAppConfig.useV4andV5Scheme).thenReturn(true)
+        when(mockAppConfig.useV6andV7SchemeEnabledFrom).thenReturn(false)
 
         val result = SchemeResolver.getSchemeVersion("2025/26", mockAppConfig)
         result mustBe Right(SchemeVersion.V5)
@@ -54,16 +52,14 @@ class SchemeResolverSpec extends AnyWordSpecLike with Matchers with MockitoSugar
     "useV6andV7Scheme is true and useV4andV5Scheme set to false" should {
 
       "return V7 for a tax year >=2023" in {
-        when(mockAppConfig.useV6andV7Scheme).thenReturn(true)
-        when(mockAppConfig.useV4andV5Scheme).thenReturn(false)
+        when(mockAppConfig.useV6andV7SchemeEnabledFrom).thenReturn(true)
 
         val result = SchemeResolver.getSchemeVersion("2023/24", mockAppConfig)
         result mustBe Right(SchemeVersion.V7)
       }
 
       "return V6 for a tax year before 2023" in {
-        when(mockAppConfig.useV6andV7Scheme).thenReturn(true)
-        when(mockAppConfig.useV4andV5Scheme).thenReturn(false)
+        when(mockAppConfig.useV6andV7SchemeEnabledFrom).thenReturn(true)
 
         val result = SchemeResolver.getSchemeVersion("2020/21", mockAppConfig)
         result mustBe Right(SchemeVersion.V6)

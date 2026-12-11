@@ -16,18 +16,25 @@
 
 package config
 
+import org.mockito.Mockito.when
 import org.scalatest.matchers.must.Matchers.mustBe
 import org.scalatest.wordspec.AnyWordSpecLike
+import org.scalatestplus.mockito.MockitoSugar.mock
 import org.scalatestplus.play.guice.GuiceOneAppPerSuite
-import play.api.Configuration
 import uk.gov.hmrc.play.bootstrap.config.ServicesConfig
+import utils.FeatureDate
 
+import java.time.{Clock, LocalDate, ZoneId}
 import scala.concurrent.duration.DurationInt
 
 class ApplicationConfigSpec extends AnyWordSpecLike with GuiceOneAppPerSuite {
 
   private val appConfig: ApplicationConfig = app.injector.instanceOf[ApplicationConfig]
-  private val baseConfig: Configuration    = app.injector.instanceOf[Configuration]
+  val servicesConfig: ServicesConfig       = mock[ServicesConfig]
+  private val zone                         = ZoneId.of("Europe/London")
+
+  val clock: Clock = mock[Clock]
+  when(clock.getZone).thenReturn(zone)
 
   "ApplicationConfig" when {
 
@@ -41,20 +48,39 @@ class ApplicationConfigSpec extends AnyWordSpecLike with GuiceOneAppPerSuite {
         appConfig.validationChunkSize          mustBe 25000
         appConfig.uploadFileSizeLimit          mustBe 104857600
         appConfig.mongoTTLInSeconds            mustBe 3600
-        appConfig.useV6andV7Scheme             mustBe false
-        appConfig.useV4andV5Scheme             mustBe true
       }
 
-      "fall back to the default values for useV4andV5Scheme and useV6andV7Scheme when values are missing" in {
-        val stripped = Configuration(
-          baseConfig.underlying
-            .withoutPath("microservice.services.features.scheme-version.use-V4-and-V5")
-            .withoutPath("microservice.services.features.scheme-version.use-V6-and-V7")
+      "return the correct feature date using system clock" in {
+        val enabledFrom = LocalDate.parse(
+          app.injector
+            .instanceOf[ServicesConfig]
+            .getString("microservice.services.features.dates.use-V6-and-V7-enabled-from")
         )
-        val config   = new ApplicationConfig(new ServicesConfig(stripped))
-        config.useV4andV5Scheme mustBe true
-        config.useV6andV7Scheme mustBe false
+        appConfig.useV6andV7SchemeEnabledFrom mustBe !LocalDate.now(ZoneId.of("Europe/London")).isBefore(enabledFrom)
 
+      }
+
+      "useV6andV7SchemeEnabledFrom" should {
+
+        val dateAppConfig: ApplicationConfig = new ApplicationConfig(servicesConfig) {
+          override protected def featureDate: FeatureDate = FeatureDate(clock)
+        }
+        "be enabled within the configured date range" in {
+          when(servicesConfig.getString("microservice.services.features.dates.use-V6-and-V7-enabled-from"))
+            .thenReturn("2027-02-01")
+
+          // before start date
+          when(clock.instant()).thenReturn(LocalDate.parse("2027-01-31").atStartOfDay(zone).toInstant)
+          dateAppConfig.useV6andV7SchemeEnabledFrom mustBe false
+
+          // on the start date
+          when(clock.instant()).thenReturn(LocalDate.parse("2027-02-01").atStartOfDay(zone).toInstant)
+          dateAppConfig.useV6andV7SchemeEnabledFrom mustBe true
+
+          // after the start date
+          when(clock.instant()).thenReturn(LocalDate.parse("2027-02-02").atStartOfDay(zone).toInstant)
+          dateAppConfig.useV6andV7SchemeEnabledFrom mustBe true
+        }
       }
     }
 
