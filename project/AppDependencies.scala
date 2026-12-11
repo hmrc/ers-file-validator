@@ -5,7 +5,7 @@ object AppDependencies {
 
   private val bootstrapVersion = "10.9.0"
   private val pekkoVersion     = "1.0.2"
-  private val mongoVersion     = "2.14.0"
+  private val mongoVersion     = "2.15.0"
 
   private val compile: Seq[ModuleID] = Seq(
     ws,
