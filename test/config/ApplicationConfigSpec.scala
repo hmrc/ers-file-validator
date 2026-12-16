@@ -32,7 +32,6 @@ class ApplicationConfigSpec extends AnyWordSpecLike with GuiceOneAppPerSuite {
 
   private val appConfig: ApplicationConfig = app.injector.instanceOf[ApplicationConfig]
   val baseConfig: Configuration            = app.injector.instanceOf[Configuration]
-  val servicesConfig: ServicesConfig       = mock[ServicesConfig]
   private val zone                         = ZoneId.of("Europe/London")
 
   val clock: Clock = mock[Clock]
