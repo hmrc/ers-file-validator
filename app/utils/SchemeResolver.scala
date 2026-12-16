@@ -31,7 +31,7 @@ object SchemeResolver {
     Try(taxYear.split("/")(0).toInt >= 2023) match {
       case Success(submissionAfter2023: Boolean) =>
 
-        val version = (appConfig.useV6andV7SchemeEnabledFrom, submissionAfter2023) match {
+        val version = (appConfig.useV6andV7Scheme, submissionAfter2023) match {
           case (false, true)  => SchemeVersion.V5
           case (true, true)   => SchemeVersion.V7
           case (true, false)  => SchemeVersion.V6

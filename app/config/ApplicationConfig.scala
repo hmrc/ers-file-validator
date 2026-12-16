@@ -42,8 +42,10 @@ class ApplicationConfig @Inject() (config: ServicesConfig) {
   private def isEnabledFrom(date: LocalDate): Boolean =
     featureDate.isEnabledFrom(date)
 
-  def useV6andV7SchemeEnabledFrom: Boolean = isEnabledFrom(
-    LocalDate.parse(config.getString("microservice.services.features.dates.use-V6-and-V7-enabled-from"))
+  def useV6andV7Scheme: Boolean = isEnabledFrom(
+    LocalDate.parse(
+      config.getConfString("microservice.services.features.dates.use-V6-and-V7-enabled-from", "2027-02-01")
+    )
   )
 
 }
