@@ -202,7 +202,6 @@ class ProcessOdsServiceSpec
 
       "must successfully process valid EMI V7 ODS data when useV6andV7Scheme is true" in {
         when(mockAppConfig.useV6andV7Scheme).thenReturn(true)
-        when(mockAppConfig.useV4andV5Scheme).thenReturn(false)
 
         when(
           mockErsFileValidatorConnector.sendToSubmissions(any[SchemeData](), any[String]())(using any[HeaderCarrier])
@@ -261,7 +260,6 @@ class ProcessOdsServiceSpec
 
       "must successfully process valid SIP ODS data when useV6andV7Scheme is true" in {
         when(mockAppConfig.useV6andV7Scheme).thenReturn(true)
-        when(mockAppConfig.useV4andV5Scheme).thenReturn(false)
 
         when(
           mockErsFileValidatorConnector.sendToSubmissions(any[SchemeData](), any[String]())(using any[HeaderCarrier])
@@ -298,7 +296,6 @@ class ProcessOdsServiceSpec
 
       "must successfully process valid SAYE ODS data when useV6andV7Scheme is true" in {
         when(mockAppConfig.useV6andV7Scheme).thenReturn(true)
-        when(mockAppConfig.useV4andV5Scheme).thenReturn(false)
 
         when(
           mockErsFileValidatorConnector.sendToSubmissions(any[SchemeData](), any[String]())(using any[HeaderCarrier])
@@ -334,7 +331,6 @@ class ProcessOdsServiceSpec
 
       s"must successfully process valid V6 CSOP ODS data when useV6andV7Scheme is true" in {
         when(mockAppConfig.useV6andV7Scheme).thenReturn(true)
-        when(mockAppConfig.useV4andV5Scheme).thenReturn(false)
 
         when(
           mockErsFileValidatorConnector.sendToSubmissions(any[SchemeData](), any[String]())(using any[HeaderCarrier])
@@ -370,7 +366,6 @@ class ProcessOdsServiceSpec
 
       "must successfully process valid V7 CSOP ODS data when useV6andV7Scheme is true" in {
         when(mockAppConfig.useV6andV7Scheme).thenReturn(true)
-        when(mockAppConfig.useV4andV5Scheme).thenReturn(false)
 
         when(
           mockErsFileValidatorConnector.sendToSubmissions(any[SchemeData](), any[String]())(using any[HeaderCarrier])
